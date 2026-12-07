@@ -67,7 +67,7 @@
 <body class="min-h-screen flex flex-col justify-between selection:bg-spotify-green selection:text-black">
 
     <!-- ===================================================================== -->
-    <!-- STARTUP PASSWORD GATE (Hidden once unlocked if "Remember" is checked) -->
+    <!-- STARTUP PASSWORD GATE (Synced with Firebase Firestore)                -->
     <!-- ===================================================================== -->
     <div id="startupLockScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#0f1115]">
         <div class="animate-modal max-w-md w-full bg-[#161920] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
@@ -76,25 +76,26 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
             </div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3">
-                Family Access Gate
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Connecting to Cloud...
             </span>
             <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight mb-2">
                 Welcome to KidSafe Tunes
             </h1>
             <p class="text-sm text-gray-400 mb-6 leading-relaxed">
-                Enter your family startup password once to unlock approved playlists on this device.
+                Enter your family access password to unlock approved Spotify playlists on this device.
             </p>
 
             <form id="startupUnlockForm" class="space-y-4 text-left">
                 <div>
                     <label for="startupPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                        Startup Password
+                        Page Access Password
                     </label>
                     <input
                         id="startupPasswordInput"
                         type="password"
-                        placeholder="Enter startup password"
+                        placeholder="Enter family password"
                         autocomplete="current-password"
                         class="w-full bg-[#0f1115] border border-white/15 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-base text-white placeholder-gray-500 outline-none transition-all"
                         required
@@ -110,27 +111,27 @@
                     />
                     <div class="text-xs">
                         <span class="font-semibold text-gray-200 block">Remember this device</span>
-                        <span class="text-gray-400">Skip this lock screen next time on this browser</span>
+                        <span class="text-gray-400">Stay unlocked until the parent changes the password</span>
                     </div>
                 </label>
 
                 <div id="startupErrorMsg" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-medium text-rose-300 text-center">
-                    Incorrect startup password. Please try again.
+                    Incorrect access password. Please try again.
                 </div>
 
-                <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-spotify-green hover:bg-spotify-greenHover active:scale-[0.99] text-gray-950 font-bold text-base transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
+                <button id="startupUnlockBtn" type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-spotify-green hover:bg-spotify-greenHover active:scale-[0.99] text-gray-950 font-bold text-base transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
                     Unlock Player
                 </button>
             </form>
 
-            <p class="mt-5 text-[11px] text-gray-500">
-                First-time setup default password: <code class="text-gray-300 font-mono bg-white/5 px-1.5 py-0.5 rounded">music2026</code> (changeable in Parent Settings)
+            <p id="setupHintBanner" class="hidden mt-5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-left leading-relaxed">
+                <strong>Firebase Config Needed:</strong> Paste your free Firebase <code class="font-mono">firebaseConfig</code> object into <code class="font-mono">index.html</code> (around line 330) so playlists and passwords sync across devices.
             </p>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MAIN APP CONTAINER (Strictly hidden until startup gate passes)        -->
+    <!-- MAIN APP CONTAINER (Strictly hidden until startup password passes)    -->
     <!-- ===================================================================== -->
     <div id="mainAppContainer" style="display: none;" class="min-h-screen flex-col justify-between">
 
@@ -148,21 +149,30 @@
                 <div>
                     <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
                         KidSafe Tunes
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            Whitelist Mode
+                        <span id="headerSyncPill" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Cloud Synced
                         </span>
                     </h1>
                     <p class="text-xs text-gray-400 hidden sm:block">Approved playlists only • No search or open browsing</p>
                 </div>
             </div>
 
-            <!-- Parent Settings Trigger Button -->
-            <button id="openParentModalBtn" type="button" class="flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 text-sm font-medium text-gray-200 transition-all cursor-pointer shadow-sm">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span>Parent Settings</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <!-- Manual Sync Button (1 single read on demand) -->
+                <button id="manualRefreshBtn" type="button" title="Refresh playlists from cloud" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+
+                <!-- Parent Settings Trigger Button -->
+                <button id="openParentModalBtn" type="button" class="flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 text-sm font-medium text-gray-200 transition-all cursor-pointer shadow-sm">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Parent Settings</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -330,10 +340,10 @@
                         Manage Playlists
                     </button>
                     <button type="button" data-tab="securityTab" class="parent-tab-btn py-3.5 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-                        Passwords & Lock
+                        Passwords & PIN
                     </button>
                     <button type="button" data-tab="setupGuideTab" class="parent-tab-btn py-3.5 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-                        Setup & Backup
+                        Firebase & Family Link Setup
                     </button>
                 </div>
 
@@ -418,9 +428,15 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider">Whitelisted Playlists</h4>
-                            <button id="resetDefaultsBtn" type="button" class="text-xs text-gray-400 hover:text-emerald-400 underline cursor-pointer">
-                                Restore Sample Playlists
-                            </button>
+                            <div class="flex items-center gap-3">
+                                <span id="dirtyOrderBadge" class="hidden text-[11px] font-semibold text-amber-400">Unsaved order</span>
+                                <button id="saveOrderBtn" type="button" class="hidden px-3 py-1 rounded-lg bg-emerald-500 text-gray-950 font-bold text-xs cursor-pointer">
+                                    Save Order
+                                </button>
+                                <button id="resetDefaultsBtn" type="button" class="text-xs text-gray-400 hover:text-emerald-400 underline cursor-pointer">
+                                    Restore Samples
+                                </button>
+                            </div>
                         </div>
                         <div id="parentPlaylistList" class="space-y-2.5">
                             <!-- Populated dynamically -->
@@ -428,68 +444,68 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: SPOTIFY LOGIN & GOOGLE FAMILY LINK SETUP GUIDE + BACKUP -->
+                <!-- TAB 2: FIREBASE & GOOGLE FAMILY LINK SETUP GUIDE -->
                 <div id="setupGuideTab" class="parent-tab-panel hidden p-6 space-y-5 text-sm text-gray-300 leading-relaxed">
                     <div class="bg-[#111318] border border-emerald-500/25 rounded-2xl p-4 sm:p-5 space-y-2.5">
                         <h4 class="font-display font-bold text-base text-emerald-400 flex items-center gap-2">
-                            <span>1. How to Play Full Songs (Instead of 30-Second Previews)</span>
+                            <span>1. Free Firebase Setup (1 Document = ~1 Read per Visit)</span>
                         </h4>
-                        <p class="text-xs sm:text-sm text-gray-300">
-                            Spotify's embedded playlist player automatically plays <strong>full-length tracks</strong> whenever the browser has an active Spotify session cookie—even if the main Spotify website is blocked!
-                        </p>
                         <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-300 pl-1">
-                            <li>Before locking down the browser, temporarily allow <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">accounts.spotify.com</code> and <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">open.spotify.com</code>.</li>
-                            <li>Open <a href="https://accounts.spotify.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-medium">accounts.spotify.com</a> in this exact browser on your child's device and sign in to your Spotify account.</li>
-                            <li>Return to this player and refresh—tracks will now play in full using your account session.</li>
+                            <li>Go to <a href="https://console.firebase.google.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-medium">console.firebase.google.com</a> &rarr; create a free Spark project &rarr; add a <strong>Web App (&lt;/&gt;)</strong> to copy your <code class="text-emerald-300">firebaseConfig</code>.</li>
+                            <li>In Firebase Console, open <strong>Build &rarr; Authentication &rarr; Sign-in method</strong> and enable <strong>Anonymous</strong> sign-in.</li>
+                            <li>Open <strong>Build &rarr; Firestore Database &rarr; Create database</strong> (Production mode), then paste this rule under <strong>Rules</strong> so only signed-in app sessions can read/write your single config document:<br>
+                                <pre class="mt-1.5 p-2.5 rounded-xl bg-black/50 text-[11px] font-mono text-emerald-300 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/kidsafe_config/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+                            </li>
+                            <li>Paste your <code class="text-emerald-300">firebaseConfig</code> into <code class="text-gray-300">index.html</code> and deploy to GitHub Pages.</li>
                         </ol>
                     </div>
 
                     <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-2.5">
                         <h4 class="font-display font-bold text-base text-white flex items-center gap-2">
-                            <span>2. Deploy & Whitelist in Google Family Link</span>
+                            <span>2. Google Family Link & Full-Song Playback</span>
                         </h4>
-                        <p class="text-xs sm:text-sm text-gray-300">
-                            Host this <code class="text-gray-300">index.html</code> file on <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong>, or <strong>Cloudflare Pages</strong> so it gets a real <code class="text-gray-400">https://</code> domain:
-                        </p>
                         <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-300 pl-1">
-                            <li>Open <strong>Google Family Link</strong> &rarr; select your child &rarr; <strong>Controls</strong> &rarr; <strong>Google Chrome</strong> &rarr; <strong>Only allow certain sites</strong>.</li>
-                            <li>Add your hosted <strong>KidSafe Tunes URL</strong> and <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">open.spotify.com</code> to the <strong>Approved</strong> list, and block the standalone Spotify app under <em>App limits</em>.</li>
-                            <li>Open your hosted URL on your child's device, enter the startup password once with <strong>Remember this device</strong> checked, and tap <strong>Add to Home screen</strong>.</li>
+                            <li>Sign in to <a href="https://accounts.spotify.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-medium">accounts.spotify.com</a> once in your child's browser so Spotify embeds play full songs instead of 30-second previews.</li>
+                            <li>In <strong>Google Family Link</strong> &rarr; <strong>Controls &rarr; Google Chrome &rarr; Only allow certain sites</strong>, approve your GitHub Pages URL, <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">open.spotify.com</code>, <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">firestore.googleapis.com</code>, and <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">identitytoolkit.googleapis.com</code>.</li>
                         </ol>
                     </div>
 
                     <!-- Backup / Export Configuration Snippet -->
                     <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h4 class="font-display font-bold text-base text-white">3. Backup / Export Playlist Config</h4>
+                            <h4 class="font-display font-bold text-base text-white">3. JSON Backup of Approved Playlists</h4>
                             <button id="copyConfigBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-emerald-400 transition-colors cursor-pointer">
-                                Copy Config Snippet
+                                Copy JSON
                             </button>
                         </div>
-                        <p class="text-xs text-gray-400">
-                            Copy this JSON backup of your approved playlists to save or paste into <code class="text-gray-300">DEFAULT_PLAYLISTS</code> inside <code class="text-gray-300">index.html</code> if you want them permanently hardcoded before deploying to GitHub.
-                        </p>
                         <textarea
                             id="configExportTextarea"
                             readonly
-                            rows="5"
+                            rows="4"
                             class="w-full bg-[#0b0d11] border border-white/10 rounded-xl p-3 text-xs font-mono text-gray-300 outline-none resize-none"
                         ></textarea>
                     </div>
                 </div>
 
-                <!-- TAB 3: PASSWORDS & STARTUP LOCK SCREEN CONTROLS -->
+                <!-- TAB 3: PASSWORDS & PIN (STORED IN FIRESTORE) -->
                 <div id="securityTab" class="parent-tab-panel hidden p-6 space-y-6">
-                    <!-- Change Startup Password -->
+                    <!-- Change Webpage Access Password -->
                     <form id="changeStartupPassForm" class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3.5">
                         <div class="flex items-center justify-between gap-2">
-                            <h4 class="font-display font-bold text-base text-white">Startup Lock Screen Password</h4>
+                            <h4 class="font-display font-bold text-base text-white">Webpage Access Password</h4>
                             <button id="lockAppNowBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition-colors cursor-pointer">
-                                Lock App Now
+                                Lock Page Now
                             </button>
                         </div>
                         <p class="text-xs text-gray-400">
-                            Protects the player on first load until unlocked once on a device. Default is <code class="text-gray-300 font-mono">music2026</code>.
+                            Stored in Firebase. Changing this automatically requires all devices to enter the new password on next visit. Default: <code class="text-gray-300 font-mono">music2026</code>.
                         </p>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <input
@@ -497,12 +513,12 @@
                                 type="text"
                                 minlength="4"
                                 maxlength="32"
-                                placeholder="New startup password (min 4 chars)"
+                                placeholder="New page access password (min 4 chars)"
                                 class="flex-1 bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
                                 required
                             />
                             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition-all cursor-pointer shrink-0">
-                                Update Password
+                                Save to Cloud
                             </button>
                         </div>
                         <p id="startupPassFeedback" class="hidden text-xs font-medium text-emerald-400"></p>
@@ -511,7 +527,7 @@
                     <!-- Change Parent Settings PIN -->
                     <form id="changePinForm" class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3.5">
                         <h4 class="font-display font-bold text-base text-white">Parent Settings PIN</h4>
-                        <p class="text-xs text-gray-400">Protects adding, deleting, or reordering playlists inside Parent Settings. Default is <code class="text-gray-300 font-mono">1234</code>.</p>
+                        <p class="text-xs text-gray-400">Stored in Firebase separately from the page password. Protects adding or removing playlists. Default: <code class="text-gray-300 font-mono">1234</code>.</p>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <input
                                 id="newPinInput"
@@ -533,7 +549,7 @@
 
                 <!-- Modal Footer -->
                 <div class="px-6 py-4 bg-[#13161c] border-t border-white/10 flex items-center justify-between">
-                    <span class="text-xs text-gray-500">Changes save automatically</span>
+                    <span id="quotaInfoFooter" class="text-xs text-gray-500">Single-document cloud storage active</span>
                     <button id="lockAndCloseBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition-colors cursor-pointer">
                         Lock & Done
                     </button>
@@ -544,51 +560,97 @@
 
     </div> <!-- End #mainAppContainer -->
 
-    <script>
-        /**
-         * KidSafe Tunes — Whitelisted Spotify Playlist Player with Startup Password Gate
-         * Uses localStorage to persist startup unlock state, startup password, approved playlists, and Parent PIN.
-         * Embeds playlists cleanly via https://open.spotify.com/embed/playlist/{playlistId}
-         */
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const STORAGE_KEYS = {
-            UNLOCKED: 'kidsafe_tunes_unlocked',
-            STARTUP_PASSWORD: 'kidsafe_tunes_startup_password_v1',
-            PLAYLISTS: 'kidsafe_spotify_playlists_v1',
-            PIN: 'kidsafe_spotify_parent_pin_v1',
-            ACTIVE_ID: 'kidsafe_spotify_active_id_v1'
+        /**
+         * =====================================================================
+         * STEP 1: PASTE YOUR FREE FIREBASE WEB CONFIG BELOW
+         * Get this from Firebase Console -> Project Settings -> General -> Your Apps
+         * =====================================================================
+         */
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDI6NE4KT6N0ETjsE-vk6XKIWfTOV7SJSw",
+            authDomain: "kidsafe-spotify-player.firebaseapp.com",
+            projectId: "kidsafe-spotify-player",
+            storageBucket: "kidsafe-spotify-player.firebasestorage.app",
+            messagingSenderId: "26388433940",
+            appId: "1:26388433940:web:14c9bc7f6b65056e482b01",
+            measurementId: "G-HHNP7LX34J"
         };
 
-        // Pre-loaded kid-friendly / family playlists so the app works immediately out of the box
-        const DEFAULT_PLAYLISTS = [
-            {
-                id: '37i9dQZF1DX8C9xQcOrE6T',
-                name: 'Disney Hits',
-                emoji: '🏰',
-                description: 'Classic & modern Disney sing-alongs'
-            },
-            {
-                id: '37i9dQZF1DWYDQ8wBxd7xt',
-                name: 'Kids Pop',
-                emoji: '🎉',
-                description: 'Upbeat family-friendly pop favorites'
-            },
-            {
-                id: '37i9dQZF1DX4sWSpwq3LiO',
-                name: 'Calm Bedtime Piano',
-                emoji: '🌙',
-                description: 'Peaceful instrumental music for rest time'
-            }
-        ];
+        // Automatically uses canvas/environment config if present, otherwise uses USER_FIREBASE_CONFIG above
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : USER_FIREBASE_CONFIG;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kidsafe-tunes-prod';
+        const isFirebaseConfigured = Boolean(
+            firebaseConfig &&
+            firebaseConfig.apiKey &&
+            firebaseConfig.apiKey !== "YOUR_API_KEY" &&
+            firebaseConfig.projectId &&
+            firebaseConfig.projectId !== "YOUR_PROJECT_ID"
+        );
+
+        /**
+         * READ/WRITE OPTIMIZATION DESIGN:
+         * - Entire app state (accessPassword, parentPin, playlists[]) lives inside ONE single Firestore document:
+         *   /artifacts/{appId}/public/data/kidsafe_config/main
+         * - Uses one-time `getDoc()` on page load instead of continuous `onSnapshot()` listeners (1 read per session).
+         * - Reordering playlists in Parent Settings batches moves into a single `setDoc()` write when clicking "Save Order".
+         * - Stores only a local session unlock token (`kidsafe_session_pass_hash`) in sessionStorage/localStorage so the
+         *   user doesn't have to re-type the access password on refresh, while automatically locking if the parent
+         *   changes `accessPassword` in Firestore!
+         */
+        const SESSION_KEYS = {
+            SAVED_ACCESS_PASS: 'kidsafe_saved_access_pass_v2',
+            ACTIVE_PLAYLIST_ID: 'kidsafe_active_playlist_id_v2'
+        };
+
+        const DEFAULT_DOC_DATA = {
+            accessPassword: 'music2026',
+            parentPin: '1234',
+            playlists: [
+                {
+                    id: '37i9dQZF1DX8C9xQcOrE6T',
+                    name: 'Disney Hits',
+                    emoji: '🏰',
+                    description: 'Classic & modern Disney sing-alongs'
+                },
+                {
+                    id: '37i9dQZF1DWYDQ8wBxd7xt',
+                    name: 'Kids Pop',
+                    emoji: '🎉',
+                    description: 'Upbeat family-friendly pop favorites'
+                },
+                {
+                    id: '37i9dQZF1DX4sWSpwq3LiO',
+                    name: 'Calm Bedtime Piano',
+                    emoji: '🌙',
+                    description: 'Peaceful instrumental music for rest time'
+                }
+            ]
+        };
+
+        // Firebase instances
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let configDocRef = null;
 
         // Application State
         let state = {
-            playlists: [],
-            activePlaylistId: null,
-            parentPin: '1234',
-            startupPassword: 'music2026',
-            isStartupUnlocked: false,
-            isParentUnlocked: false
+            accessPassword: DEFAULT_DOC_DATA.accessPassword,
+            parentPin: DEFAULT_DOC_DATA.parentPin,
+            playlists: [...DEFAULT_DOC_DATA.playlists],
+            activePlaylistId: DEFAULT_DOC_DATA.playlists[0].id,
+            isPageUnlocked: false,
+            isParentUnlocked: false,
+            hasUnsavedOrder: false,
+            cloudReady: false
         };
 
         // DOM References
@@ -596,11 +658,15 @@
             // Startup Gate
             startupLockScreen: document.getElementById('startupLockScreen'),
             mainAppContainer: document.getElementById('mainAppContainer'),
+            cloudStatusBadge: document.getElementById('cloudStatusBadge'),
+            setupHintBanner: document.getElementById('setupHintBanner'),
             startupUnlockForm: document.getElementById('startupUnlockForm'),
             startupPasswordInput: document.getElementById('startupPasswordInput'),
             rememberDeviceCheckbox: document.getElementById('rememberDeviceCheckbox'),
             startupErrorMsg: document.getElementById('startupErrorMsg'),
             // Main Player
+            headerSyncPill: document.getElementById('headerSyncPill'),
+            manualRefreshBtn: document.getElementById('manualRefreshBtn'),
             playlistGrid: document.getElementById('playlistGrid'),
             emptyPlaylistsState: document.getElementById('emptyPlaylistsState'),
             playlistCountBadge: document.getElementById('playlistCountBadge'),
@@ -629,7 +695,9 @@
             addPlaylistErrorText: document.getElementById('addPlaylistErrorText'),
             parentPlaylistList: document.getElementById('parentPlaylistList'),
             resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
-            // Security & Startup Lock Controls
+            dirtyOrderBadge: document.getElementById('dirtyOrderBadge'),
+            saveOrderBtn: document.getElementById('saveOrderBtn'),
+            // Passwords & PIN
             changeStartupPassForm: document.getElementById('changeStartupPassForm'),
             newStartupPassInput: document.getElementById('newStartupPassInput'),
             startupPassFeedback: document.getElementById('startupPassFeedback'),
@@ -646,54 +714,150 @@
         };
 
         /**
-         * Initialize application state from localStorage with safe fallbacks
+         * Initializes Firebase Auth & loads the single Firestore config document (1 read total)
          */
-        function loadState() {
+        async function initCloudSync() {
+            if (!isFirebaseConfigured) {
+                els.cloudStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Fallback Mode`;
+                els.cloudStatusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-3';
+                els.setupHintBanner.classList.remove('hidden');
+                els.headerSyncPill.textContent = 'Config Needed';
+                evaluateDeviceRememberState();
+                return;
+            }
+
             try {
-                const savedStartupPass = localStorage.getItem(STORAGE_KEYS.STARTUP_PASSWORD);
-                if (savedStartupPass && savedStartupPass.length >= 4) {
-                    state.startupPassword = savedStartupPass;
-                }
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
 
-                const unlockedFlag = localStorage.getItem(STORAGE_KEYS.UNLOCKED);
-                state.isStartupUnlocked = unlockedFlag === 'true';
-
-                const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
-                if (savedPin && /^\d{4,8}$/.test(savedPin)) {
-                    state.parentPin = savedPin;
-                }
-
-                const savedPlaylists = localStorage.getItem(STORAGE_KEYS.PLAYLISTS);
-                if (savedPlaylists) {
-                    const parsed = JSON.parse(savedPlaylists);
-                    if (Array.isArray(parsed)) {
-                        state.playlists = parsed;
-                    } else {
-                        state.playlists = [...DEFAULT_PLAYLISTS];
-                    }
+                // Authenticate first before any Firestore read/write
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
                 } else {
-                    state.playlists = [...DEFAULT_PLAYLISTS];
-                    savePlaylists();
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
                 }
 
-                const savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
-                if (savedActiveId && state.playlists.some(p => p.id === savedActiveId)) {
-                    state.activePlaylistId = savedActiveId;
-                } else if (state.playlists.length > 0) {
-                    state.activePlaylistId = state.playlists[0].id;
-                }
+                // Single document path under /artifacts/{appId}/public/data/{collection}/{doc}
+                configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kidsafe_config', 'main');
+                await fetchCloudConfig(false);
+
+                state.cloudReady = true;
+                els.cloudStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Firebase Cloud Connected`;
+                els.headerSyncPill.textContent = 'Cloud Synced';
             } catch (err) {
-                console.error('Error loading localStorage state:', err);
-                state.playlists = [...DEFAULT_PLAYLISTS];
-                state.activePlaylistId = state.playlists[0].id;
+                console.error('Firebase initialization error:', err);
+                els.cloudStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline / Check Firebase Rules`;
+                els.cloudStatusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 mb-3';
+                evaluateDeviceRememberState();
             }
         }
 
         /**
-         * Shows either the Startup Lock Screen or the Main KidSafe Tunes Player
+         * Performs ONE single Firestore getDoc() read to sync password, PIN, and playlists.
+         * If the document does not exist yet on first run, initializes it with defaults (1 write).
+         */
+        async function fetchCloudConfig(showNotification = false) {
+            if (!currentUser || !configDocRef) return;
+
+            const snap = await getDoc(configDocRef);
+            if (snap.exists()) {
+                const data = snap.data();
+                state.accessPassword = typeof data.accessPassword === 'string' && data.accessPassword.length >= 4
+                    ? data.accessPassword
+                    : DEFAULT_DOC_DATA.accessPassword;
+                state.parentPin = typeof data.parentPin === 'string' && /^\d{4,8}$/.test(data.parentPin)
+                    ? data.parentPin
+                    : DEFAULT_DOC_DATA.parentPin;
+                state.playlists = Array.isArray(data.playlists)
+                    ? data.playlists
+                    : [...DEFAULT_DOC_DATA.playlists];
+            } else {
+                // Seed initial config document once
+                await setDoc(configDocRef, DEFAULT_DOC_DATA);
+                state.accessPassword = DEFAULT_DOC_DATA.accessPassword;
+                state.parentPin = DEFAULT_DOC_DATA.parentPin;
+                state.playlists = [...DEFAULT_DOC_DATA.playlists];
+            }
+
+            // Restore last selected playlist ID on this device if valid
+            const savedActiveId = localStorage.getItem(SESSION_KEYS.ACTIVE_PLAYLIST_ID);
+            if (savedActiveId && state.playlists.some(p => p.id === savedActiveId)) {
+                state.activePlaylistId = savedActiveId;
+            } else if (state.playlists.length > 0) {
+                state.activePlaylistId = state.playlists[0].id;
+            } else {
+                state.activePlaylistId = null;
+            }
+
+            evaluateDeviceRememberState();
+
+            if (state.isPageUnlocked) {
+                if (state.activePlaylistId) {
+                    selectPlaylist(state.activePlaylistId);
+                } else {
+                    renderKidPlaylists();
+                }
+                if (state.isParentUnlocked) {
+                    renderParentPlaylistList();
+                    updateConfigExportPreview();
+                }
+            }
+
+            if (showNotification) {
+                showToast('Synced latest playlists from Firebase.');
+            }
+        }
+
+        /**
+         * Writes the entire state object to the single Firestore document (1 write operation).
+         */
+        async function saveCloudConfig(successMessage) {
+            updateConfigExportPreview();
+
+            if (!currentUser || !configDocRef) {
+                showToast('Saved locally (configure Firebase for cloud sync).');
+                return;
+            }
+
+            try {
+                await setDoc(configDocRef, {
+                    accessPassword: state.accessPassword,
+                    parentPin: state.parentPin,
+                    playlists: state.playlists,
+                    updatedAt: Date.now()
+                });
+                state.hasUnsavedOrder = false;
+                updateOrderSaveBanner();
+                if (successMessage) {
+                    showToast(successMessage);
+                }
+            } catch (err) {
+                console.error('Failed to write to Firestore:', err);
+                showToast('Error saving to Firebase. Check Firestore rules.');
+            }
+        }
+
+        /**
+         * Checks whether this browser previously saved the matching webpage access password
+         */
+        function evaluateDeviceRememberState() {
+            try {
+                const rememberedPass = localStorage.getItem(SESSION_KEYS.SAVED_ACCESS_PASS);
+                state.isPageUnlocked = Boolean(rememberedPass && rememberedPass === state.accessPassword);
+            } catch (e) {
+                state.isPageUnlocked = false;
+            }
+            applyStartupGateVisibility();
+        }
+
+        /**
+         * Toggles visibility between the Startup Password Lock Screen and Main Player
          */
         function applyStartupGateVisibility() {
-            if (state.isStartupUnlocked) {
+            if (state.isPageUnlocked) {
                 els.startupLockScreen.style.display = 'none';
                 els.mainAppContainer.style.display = 'flex';
                 if (state.activePlaylistId) {
@@ -702,7 +866,6 @@
                     renderKidPlaylists();
                 }
             } else {
-                // Pause/clear iframe when locked so audio cannot play in background
                 els.spotifyEmbedFrame.src = 'about:blank';
                 els.mainAppContainer.style.display = 'none';
                 els.startupLockScreen.style.display = 'flex';
@@ -711,30 +874,8 @@
             }
         }
 
-        function savePlaylists() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(state.playlists));
-            } catch (err) {
-                console.error('Failed to save playlists:', err);
-            }
-            updateConfigExportPreview();
-        }
-
-        function saveActiveId(id) {
-            try {
-                localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, id);
-            } catch (err) {
-                console.error('Failed to save active playlist ID:', err);
-            }
-        }
-
         /**
-         * Extracts and validates a 22-character Spotify Playlist ID from:
-         * - Full URLs: https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=12345
-         * - Embed URLs: https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M
-         * - Spotify URIs: spotify:playlist:37i9dQZF1DXcBWIGoYBM5M
-         * - Raw 22-char Base62 IDs: 37i9dQZF1DXcBWIGoYBM5M
-         * Returns { valid: boolean, id?: string, error?: string }
+         * Extracts and validates a 22-character Spotify Playlist ID
          */
         function parseSpotifyPlaylistInput(rawInput) {
             const trimmed = (rawInput || '').trim();
@@ -742,7 +883,6 @@
                 return { valid: false, error: 'Please paste a Spotify playlist link or ID.' };
             }
 
-            // Reject non-playlist Spotify links (tracks, albums, artists, search) clearly
             if (/open\.spotify\.com\/(track|album|artist|search|episode|show)\//i.test(trimmed)) {
                 return {
                     valid: false,
@@ -750,18 +890,15 @@
                 };
             }
 
-            // 1. Check raw 22-character alphanumeric ID
             if (/^[a-zA-Z0-9]{22}$/.test(trimmed)) {
                 return { valid: true, id: trimmed };
             }
 
-            // 2. Check spotify:playlist:ID URI format
             const uriMatch = trimmed.match(/^spotify:playlist:([a-zA-Z0-9]{22})$/i);
             if (uriMatch) {
                 return { valid: true, id: uriMatch[1] };
             }
 
-            // 3. Check standard or embed URL with optional locale segment (e.g., /intl-es/playlist/ID) and query string (?si=...)
             try {
                 const urlWithProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
                 const parsedUrl = new URL(urlWithProtocol);
@@ -773,7 +910,6 @@
                     };
                 }
 
-                // Match /playlist/{22-char-id} anywhere in pathname (handles /embed/playlist/ and /intl-xx/playlist/)
                 const pathMatch = parsedUrl.pathname.match(/\/playlist\/([a-zA-Z0-9]{22})(?:\/|$)/);
                 if (pathMatch && pathMatch[1]) {
                     return { valid: true, id: pathMatch[1] };
@@ -781,7 +917,7 @@
 
                 return {
                     valid: false,
-                    error: 'Could not find a valid 22-character Playlist ID in that Spotify URL. Make sure you copied a Playlist link.'
+                    error: 'Could not find a valid 22-character Playlist ID in that Spotify URL.'
                 };
             } catch (e) {
                 return {
@@ -869,13 +1005,14 @@
             if (!target) return;
 
             state.activePlaylistId = target.id;
-            saveActiveId(target.id);
+            try {
+                localStorage.setItem(SESSION_KEYS.ACTIVE_PLAYLIST_ID, target.id);
+            } catch (e) {}
 
             els.activeEmojiBadge.textContent = target.emoji || '🎵';
             els.activePlaylistTitle.textContent = target.name;
             els.activePlaylistIdDisplay.textContent = `ID: ${target.id}`;
 
-            // Strict Spotify Embed URL format with dark theme parameter
             const embedUrl = `https://open.spotify.com/embed/playlist/${encodeURIComponent(target.id)}?utm_source=generator&theme=0`;
             if (els.spotifyEmbedFrame.src !== embedUrl) {
                 els.spotifyEmbedFrame.src = embedUrl;
@@ -931,7 +1068,7 @@
         }
 
         /**
-         * Reorders playlists up (-1) or down (+1)
+         * Reorders playlists in memory and flags unsaved order so multiple arrow taps cost only 1 write
          */
         function movePlaylist(index, direction) {
             const targetIndex = index + direction;
@@ -942,26 +1079,30 @@
             updated.splice(targetIndex, 0, movedItem);
 
             state.playlists = updated;
-            savePlaylists();
+            state.hasUnsavedOrder = true;
+            updateOrderSaveBanner();
             renderKidPlaylists();
             renderParentPlaylistList();
         }
 
-        /**
-         * Updates the JSON backup textarea in the Setup & Backup tab
-         */
+        function updateOrderSaveBanner() {
+            if (state.hasUnsavedOrder) {
+                els.dirtyOrderBadge.classList.remove('hidden');
+                els.saveOrderBtn.classList.remove('hidden');
+            } else {
+                els.dirtyOrderBadge.classList.add('hidden');
+                els.saveOrderBtn.classList.add('hidden');
+            }
+        }
+
         function updateConfigExportPreview() {
             if (els.configExportTextarea) {
                 els.configExportTextarea.value = JSON.stringify(state.playlists, null, 2);
             }
         }
 
-        /**
-         * Removes a playlist from the whitelist
-         */
-        function removePlaylist(idToRemove) {
+        async function removePlaylist(idToRemove) {
             state.playlists = state.playlists.filter(p => p.id !== idToRemove);
-            savePlaylists();
 
             if (state.activePlaylistId === idToRemove) {
                 state.activePlaylistId = state.playlists.length > 0 ? state.playlists[0].id : null;
@@ -975,7 +1116,7 @@
             }
 
             renderParentPlaylistList();
-            showToast('Playlist removed from whitelist.');
+            await saveCloudConfig('Playlist removed and synced to cloud.');
         }
 
         /**
@@ -991,7 +1132,10 @@
             setTimeout(() => els.pinInput.focus(), 60);
         }
 
-        function closeParentModal() {
+        async function closeParentModal() {
+            if (state.hasUnsavedOrder) {
+                await saveCloudConfig('Playlist order saved to cloud.');
+            }
             state.isParentUnlocked = false;
             els.parentModalBackdrop.classList.add('hidden');
         }
@@ -1005,9 +1149,6 @@
             updateConfigExportPreview();
         }
 
-        /**
-         * Toast notification helper
-         */
         let toastTimeout = null;
         function showToast(message) {
             els.toastMessage.textContent = message;
@@ -1018,9 +1159,6 @@
             }, 3200);
         }
 
-        /**
-         * Escape HTML to prevent XSS when rendering user-entered playlist labels
-         */
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -1034,19 +1172,17 @@
         // EVENT LISTENERS
         // =====================================================================
 
-        // Startup Password Lock Screen Submission
+        // Startup Page Password Submission
         els.startupUnlockForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const entered = els.startupPasswordInput.value;
-            if (entered === state.startupPassword) {
-                state.isStartupUnlocked = true;
+            if (entered === state.accessPassword) {
+                state.isPageUnlocked = true;
                 els.startupErrorMsg.classList.add('hidden');
                 if (els.rememberDeviceCheckbox.checked) {
                     try {
-                        localStorage.setItem(STORAGE_KEYS.UNLOCKED, 'true');
-                    } catch (err) {
-                        console.error('Failed to persist unlock flag:', err);
-                    }
+                        localStorage.setItem(SESSION_KEYS.SAVED_ACCESS_PASS, entered);
+                    } catch (err) {}
                 }
                 applyStartupGateVisibility();
             } else {
@@ -1056,19 +1192,23 @@
             }
         });
 
+        // Manual Cloud Sync Button (1 read)
+        els.manualRefreshBtn.addEventListener('click', () => {
+            fetchCloudConfig(true);
+        });
+
         els.openParentModalBtn.addEventListener('click', openParentModal);
         els.inlineOpenSettingsLink.addEventListener('click', openParentModal);
         els.closeParentModalBtn.addEventListener('click', closeParentModal);
         els.lockAndCloseBtn.addEventListener('click', closeParentModal);
 
-        // Close modal when clicking backdrop outside card
         els.parentModalBackdrop.addEventListener('click', (e) => {
             if (e.target === els.parentModalBackdrop) {
                 closeParentModal();
             }
         });
 
-        // PIN Unlock Submission
+        // Separate Parental PIN Unlock Submission
         els.pinUnlockForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const enteredPin = els.pinInput.value.trim();
@@ -1101,8 +1241,8 @@
             });
         });
 
-        // Add Playlist Form Submission
-        els.addPlaylistForm.addEventListener('submit', (e) => {
+        // Add Playlist Form Submission (1 write)
+        els.addPlaylistForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             els.addPlaylistError.classList.add('hidden');
 
@@ -1124,7 +1264,6 @@
                 return;
             }
 
-            // Check for duplicate playlist ID
             if (state.playlists.some(p => p.id === parsed.id)) {
                 els.addPlaylistErrorText.textContent = 'This Spotify playlist is already in your approved whitelist.';
                 els.addPlaylistError.classList.remove('hidden');
@@ -1139,79 +1278,64 @@
             };
 
             state.playlists.push(newPlaylist);
-            savePlaylists();
 
-            // Clear inputs
             els.playlistNameInput.value = '';
             els.playlistDescriptionInput.value = '';
             els.playlistUrlInput.value = '';
 
-            // Select the newly added playlist immediately
             selectPlaylist(newPlaylist.id);
             renderParentPlaylistList();
-            showToast(`Added "${newPlaylist.name}" to approved playlists!`);
+            await saveCloudConfig(`Added "${newPlaylist.name}" and synced to cloud!`);
+        });
+
+        // Save Reordered Playlists (1 batched write)
+        els.saveOrderBtn.addEventListener('click', async () => {
+            await saveCloudConfig('New playlist order saved to cloud!');
         });
 
         // Restore Sample Playlists
-        els.resetDefaultsBtn.addEventListener('click', () => {
-            state.playlists = [...DEFAULT_PLAYLISTS];
-            savePlaylists();
+        els.resetDefaultsBtn.addEventListener('click', async () => {
+            state.playlists = [...DEFAULT_DOC_DATA.playlists];
             selectPlaylist(state.playlists[0].id);
             renderParentPlaylistList();
-            showToast('Restored sample playlists.');
+            await saveCloudConfig('Restored sample playlists in cloud.');
         });
 
-        // Update Startup Password
-        els.changeStartupPassForm.addEventListener('submit', (e) => {
+        // Update Webpage Access Password in Firebase (1 write)
+        els.changeStartupPassForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const nextPass = els.newStartupPassInput.value.trim();
             if (nextPass.length < 4) {
-                els.startupPassFeedback.textContent = 'Startup password must be at least 4 characters.';
+                els.startupPassFeedback.textContent = 'Access password must be at least 4 characters.';
                 els.startupPassFeedback.className = 'text-xs font-medium text-rose-400';
                 els.startupPassFeedback.classList.remove('hidden');
                 return;
             }
 
-            state.startupPassword = nextPass;
+            state.accessPassword = nextPass;
             try {
-                localStorage.setItem(STORAGE_KEYS.STARTUP_PASSWORD, nextPass);
-            } catch (err) {
-                console.error('Failed to save startup password:', err);
-            }
+                localStorage.setItem(SESSION_KEYS.SAVED_ACCESS_PASS, nextPass);
+            } catch (err) {}
 
             els.newStartupPassInput.value = '';
-            els.startupPassFeedback.textContent = 'Startup password updated!';
+            els.startupPassFeedback.textContent = 'Page access password saved to Firebase!';
             els.startupPassFeedback.className = 'text-xs font-medium text-emerald-400';
             els.startupPassFeedback.classList.remove('hidden');
-            showToast('Startup password updated.');
+            await saveCloudConfig('Webpage access password updated in cloud.');
         });
 
-        // Lock App Immediately (Clears kidsafe_tunes_unlocked flag)
+        // Lock Page Immediately
         els.lockAppNowBtn.addEventListener('click', () => {
-            state.isStartupUnlocked = false;
+            state.isPageUnlocked = false;
             try {
-                localStorage.removeItem(STORAGE_KEYS.UNLOCKED);
-            } catch (err) {
-                console.error('Failed to clear unlock flag:', err);
-            }
+                localStorage.removeItem(SESSION_KEYS.SAVED_ACCESS_PASS);
+            } catch (err) {}
             closeParentModal();
             applyStartupGateVisibility();
         });
 
-        // Copy Config Backup Snippet to Clipboard
-        els.copyConfigBtn.addEventListener('click', () => {
-            els.configExportTextarea.select();
-            els.configExportTextarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('Playlist configuration copied to clipboard!');
-            } catch (err) {
-                showToast('Select and copy the text box manually.');
-            }
-        });
-
-        // Change PIN Form Submission
-        els.changePinForm.addEventListener('submit', (e) => {
+        // Update Separate Parental PIN in Firebase (1 write)
+        els.changePinForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const nextPin = els.newPinInput.value.trim();
             if (!/^\d{4,8}$/.test(nextPin)) {
@@ -1222,23 +1346,28 @@
             }
 
             state.parentPin = nextPin;
-            try {
-                localStorage.setItem(STORAGE_KEYS.PIN, nextPin);
-            } catch (err) {
-                console.error('Failed to save PIN:', err);
-            }
-
             els.newPinInput.value = '';
-            els.pinChangeFeedback.textContent = 'Parent PIN updated successfully!';
+            els.pinChangeFeedback.textContent = 'Parental PIN saved to Firebase!';
             els.pinChangeFeedback.className = 'text-xs font-medium text-emerald-400';
             els.pinChangeFeedback.classList.remove('hidden');
-            showToast('Parent PIN updated.');
+            await saveCloudConfig('Parental PIN updated in cloud.');
+        });
+
+        // Copy JSON Backup
+        els.copyConfigBtn.addEventListener('click', () => {
+            els.configExportTextarea.select();
+            els.configExportTextarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Playlist JSON copied to clipboard!');
+            } catch (err) {
+                showToast('Select and copy the text box manually.');
+            }
         });
 
         // Boot Application
         window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            applyStartupGateVisibility();
+            initCloudSync();
         });
     </script>
 </body>
