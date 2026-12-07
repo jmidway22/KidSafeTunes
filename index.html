@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidSafe Tunes — Approved Spotify Playlists</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        spotify: {
+                            green: '#1DB954',
+                            greenHover: '#1ed760',
+                            black: '#121212',
+                            dark: '#181818',
+                            card: '#242424',
+                            cardHover: '#2a2a2a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f1115;
+            color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #16181d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e333d;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #424957;
+        }
+        /* Smooth modal animation */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-spotify-green selection:text-black">
+
+    <!-- ===================================================================== -->
+    <!-- STARTUP PASSWORD GATE (Hidden once unlocked if "Remember" is checked) -->
+    <!-- ===================================================================== -->
+    <div id="startupLockScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#0f1115]">
+        <div class="animate-modal max-w-md w-full bg-[#161920] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-spotify-green flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/25">
+                <svg class="w-8 h-8 text-gray-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3">
+                Family Access Gate
+            </span>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight mb-2">
+                Welcome to KidSafe Tunes
+            </h1>
+            <p class="text-sm text-gray-400 mb-6 leading-relaxed">
+                Enter your family startup password once to unlock approved playlists on this device.
+            </p>
+
+            <form id="startupUnlockForm" class="space-y-4 text-left">
+                <div>
+                    <label for="startupPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Startup Password
+                    </label>
+                    <input
+                        id="startupPasswordInput"
+                        type="password"
+                        placeholder="Enter startup password"
+                        autocomplete="current-password"
+                        class="w-full bg-[#0f1115] border border-white/15 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-base text-white placeholder-gray-500 outline-none transition-all"
+                        required
+                    />
+                </div>
+
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer select-none">
+                    <input
+                        id="rememberDeviceCheckbox"
+                        type="checkbox"
+                        checked
+                        class="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
+                    />
+                    <div class="text-xs">
+                        <span class="font-semibold text-gray-200 block">Remember this device</span>
+                        <span class="text-gray-400">Skip this lock screen next time on this browser</span>
+                    </div>
+                </label>
+
+                <div id="startupErrorMsg" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-medium text-rose-300 text-center">
+                    Incorrect startup password. Please try again.
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-spotify-green hover:bg-spotify-greenHover active:scale-[0.99] text-gray-950 font-bold text-base transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
+                    Unlock Player
+                </button>
+            </form>
+
+            <p class="mt-5 text-[11px] text-gray-500">
+                First-time setup default password: <code class="text-gray-300 font-mono bg-white/5 px-1.5 py-0.5 rounded">music2026</code> (changeable in Parent Settings)
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN APP CONTAINER (Strictly hidden until startup gate passes)        -->
+    <!-- ===================================================================== -->
+    <div id="mainAppContainer" style="display: none;" class="min-h-screen flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#0f1115]/90 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-spotify-green flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <!-- Music Note / Shield SVG -->
+                    <svg class="w-6 h-6 text-gray-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
+                        KidSafe Tunes
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Whitelist Mode
+                        </span>
+                    </h1>
+                    <p class="text-xs text-gray-400 hidden sm:block">Approved playlists only • No search or open browsing</p>
+                </div>
+            </div>
+
+            <!-- Parent Settings Trigger Button -->
+            <button id="openParentModalBtn" type="button" class="flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 text-sm font-medium text-gray-200 transition-all cursor-pointer shadow-sm">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span>Parent Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Toast / Notification Banner -->
+        <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm w-full bg-gray-900 border border-emerald-500/40 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transition-all">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <p id="toastMessage" class="text-sm font-medium text-gray-100"></p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left Column: Approved Playlists Selector (5 cols on lg) -->
+            <section class="lg:col-span-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                        <span>Approved Playlists</span>
+                        <span id="playlistCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-white/10 text-gray-300">3</span>
+                    </h2>
+                    <span class="text-xs text-gray-400">Tap a playlist to play</span>
+                </div>
+
+                <!-- Playlist Cards Container -->
+                <div id="playlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                    <!-- Rendered dynamically via JavaScript -->
+                </div>
+
+                <!-- Empty State (shown if parent removes all playlists) -->
+                <div id="emptyPlaylistsState" class="hidden rounded-2xl bg-[#161920] border border-dashed border-white/15 p-8 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-white/5 text-gray-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-white text-sm mb-1">No Approved Playlists Yet</h3>
+                    <p class="text-xs text-gray-400 mb-4">Tap Parent Settings above to add your first whitelisted Spotify playlist.</p>
+                </div>
+
+                <!-- Kid-Friendly Safe Notice Card -->
+                <div class="mt-2 rounded-2xl bg-gradient-to-r from-emerald-950/40 to-teal-950/30 border border-emerald-500/20 p-4 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div class="text-xs text-gray-300 leading-relaxed">
+                        <span class="font-semibold text-emerald-300 block mb-0.5">Safe Listening Active</span>
+                        Only songs inside the playlists approved by your parent can be played here. Search and random browsing are disabled.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Embedded Spotify Player Stage (7 cols on lg) -->
+            <section class="lg:col-span-7 flex flex-col gap-3">
+                <div class="bg-[#161920] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-2xl">
+                    <!-- Active Playlist Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span id="activeEmojiBadge" class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">🎵</span>
+                            <div class="min-w-0">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-400 block">Now Selected</span>
+                                <h2 id="activePlaylistTitle" class="font-display font-bold text-lg sm:text-xl text-white truncate">Disney Hits</h2>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-300 border border-white/10">
+                            <span class="w-2 h-2 rounded-full bg-spotify-green animate-pulse"></span>
+                            Spotify Embed Player
+                        </span>
+                    </div>
+
+                    <!-- Spotify iFrame Container -->
+                    <div class="relative w-full rounded-2xl overflow-hidden bg-[#121212] border border-white/5 shadow-inner" style="min-height: 420px;">
+                        <iframe
+                            id="spotifyEmbedFrame"
+                            title="Approved Spotify Playlist Player"
+                            src=""
+                            width="100%"
+                            height="430"
+                            frameBorder="0"
+                            allowfullscreen=""
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            loading="lazy"
+                            class="w-full block rounded-2xl">
+                        </iframe>
+                    </div>
+
+                    <!-- Subtle Playback Tip -->
+                    <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-400 px-1">
+                        <span>Hearing 30-second previews? Log into Spotify in this browser once via <button type="button" id="inlineOpenSettingsLink" class="text-emerald-400 hover:underline font-medium cursor-pointer">Parent Settings</button>.</span>
+                        <span id="activePlaylistIdDisplay" class="font-mono text-[11px] text-gray-500">ID: —</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-4 px-4 text-center text-xs text-gray-500">
+        KidSafe Tunes • Built for Google Family Link Whitelist Workflows
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- PARENT SETTINGS MODAL (PIN Gate + Whitelist Manager + Setup Guide)    -->
+    <!-- ===================================================================== -->
+    <div id="parentModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="animate-modal bg-[#181b23] border border-white/15 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-[#13161c] border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white">Parent Controls</h3>
+                </div>
+                <button id="closeParentModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- STEP 1: PIN ENTRY SCREEN -->
+            <div id="pinGateView" class="p-6 sm:p-8 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                </div>
+                <h4 class="font-display font-bold text-xl text-white mb-1">Enter Parent PIN</h4>
+                <p class="text-sm text-gray-400 mb-6">Unlock to add or remove whitelisted playlists. (Default PIN: <span class="font-mono text-gray-300">1234</span>)</p>
+
+                <form id="pinUnlockForm" class="max-w-xs mx-auto flex flex-col gap-3">
+                    <input
+                        id="pinInput"
+                        type="password"
+                        inputmode="numeric"
+                        maxlength="8"
+                        placeholder="••••"
+                        autocomplete="off"
+                        class="w-full text-center text-2xl tracking-[0.5em] font-mono bg-[#0f1115] border border-white/15 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-white outline-none transition-all"
+                        required
+                    />
+                    <p id="pinErrorMsg" class="hidden text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl py-2 px-3">
+                        Incorrect PIN. Please try again.
+                    </p>
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-spotify-green hover:bg-spotify-greenHover text-gray-950 font-bold text-sm transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
+                        Unlock Settings
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEP 2: UNLOCKED PARENT DASHBOARD -->
+            <div id="parentDashboardView" class="hidden max-h-[80vh] overflow-y-auto">
+                <!-- Navigation Tabs inside Parent Modal -->
+                <div class="flex overflow-x-auto border-b border-white/10 px-4 sm:px-6 bg-[#151820]">
+                    <button type="button" data-tab="manageTab" class="parent-tab-btn py-3.5 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap cursor-pointer">
+                        Manage Playlists
+                    </button>
+                    <button type="button" data-tab="securityTab" class="parent-tab-btn py-3.5 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+                        Passwords & Lock
+                    </button>
+                    <button type="button" data-tab="setupGuideTab" class="parent-tab-btn py-3.5 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+                        Setup & Backup
+                    </button>
+                </div>
+
+                <!-- TAB 1: MANAGE PLAYLISTS -->
+                <div id="manageTab" class="parent-tab-panel p-6 space-y-6">
+                    <!-- Add New Playlist Form -->
+                    <form id="addPlaylistForm" class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Add Approved Playlist
+                        </h4>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label for="playlistNameInput" class="block text-xs font-medium text-gray-400 mb-1.5">Custom Label (Shown to Child)</label>
+                                <input
+                                    id="playlistNameInput"
+                                    type="text"
+                                    placeholder="e.g., Bedtime Stories or Road Trip Mix"
+                                    class="w-full bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="playlistEmojiInput" class="block text-xs font-medium text-gray-400 mb-1.5">Icon / Emoji</label>
+                                <select id="playlistEmojiInput" class="w-full bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                    <option value="🎵">🎵 Music Note</option>
+                                    <option value="🏰">🏰 Disney / Magic</option>
+                                    <option value="🎉">🎉 Kids Pop / Party</option>
+                                    <option value="🚀">🚀 Space / Fun</option>
+                                    <option value="🌙">🌙 Bedtime / Calm</option>
+                                    <option value="🚗">🚗 Road Trip</option>
+                                    <option value="🦁">🦁 Animals / Kids</option>
+                                    <option value="🎮">🎮 Gaming / Beats</option>
+                                    <option value="📚">📚 Study / Focus</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="playlistDescriptionInput" class="block text-xs font-medium text-gray-400 mb-1.5">Short Kid-Friendly Subtitle (Optional)</label>
+                            <input
+                                id="playlistDescriptionInput"
+                                type="text"
+                                placeholder="e.g., Sing-along favorites & movie songs"
+                                class="w-full bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="playlistUrlInput" class="block text-xs font-medium text-gray-400 mb-1.5">
+                                Spotify Playlist Link or Playlist ID
+                            </label>
+                            <input
+                                id="playlistUrlInput"
+                                type="text"
+                                placeholder="https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=..."
+                                class="w-full bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-500 outline-none"
+                                required
+                            />
+                            <p class="text-[11px] text-gray-500 mt-1.5">
+                                Paste the full Share URL from Spotify (tracking parameters like <code class="text-gray-400">?si=...</code> are automatically removed) or paste the 22-character Playlist ID directly.
+                            </p>
+                        </div>
+
+                        <!-- Validation Error Alert -->
+                        <div id="addPlaylistError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-300 flex items-start gap-2">
+                            <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="addPlaylistErrorText">Invalid Spotify playlist link.</span>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-greenHover text-gray-950 font-bold text-sm transition-all cursor-pointer shadow-md">
+                                + Add to Whitelist
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Current Whitelist Table / List -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider">Whitelisted Playlists</h4>
+                            <button id="resetDefaultsBtn" type="button" class="text-xs text-gray-400 hover:text-emerald-400 underline cursor-pointer">
+                                Restore Sample Playlists
+                            </button>
+                        </div>
+                        <div id="parentPlaylistList" class="space-y-2.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SPOTIFY LOGIN & GOOGLE FAMILY LINK SETUP GUIDE + BACKUP -->
+                <div id="setupGuideTab" class="parent-tab-panel hidden p-6 space-y-5 text-sm text-gray-300 leading-relaxed">
+                    <div class="bg-[#111318] border border-emerald-500/25 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                        <h4 class="font-display font-bold text-base text-emerald-400 flex items-center gap-2">
+                            <span>1. How to Play Full Songs (Instead of 30-Second Previews)</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm text-gray-300">
+                            Spotify's embedded playlist player automatically plays <strong>full-length tracks</strong> whenever the browser has an active Spotify session cookie—even if the main Spotify website is blocked!
+                        </p>
+                        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-300 pl-1">
+                            <li>Before locking down the browser, temporarily allow <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">accounts.spotify.com</code> and <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">open.spotify.com</code>.</li>
+                            <li>Open <a href="https://accounts.spotify.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-medium">accounts.spotify.com</a> in this exact browser on your child's device and sign in to your Spotify account.</li>
+                            <li>Return to this player and refresh—tracks will now play in full using your account session.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                        <h4 class="font-display font-bold text-base text-white flex items-center gap-2">
+                            <span>2. Deploy & Whitelist in Google Family Link</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm text-gray-300">
+                            Host this <code class="text-gray-300">index.html</code> file on <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong>, or <strong>Cloudflare Pages</strong> so it gets a real <code class="text-gray-400">https://</code> domain:
+                        </p>
+                        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-300 pl-1">
+                            <li>Open <strong>Google Family Link</strong> &rarr; select your child &rarr; <strong>Controls</strong> &rarr; <strong>Google Chrome</strong> &rarr; <strong>Only allow certain sites</strong>.</li>
+                            <li>Add your hosted <strong>KidSafe Tunes URL</strong> and <code class="text-emerald-300 bg-white/5 px-1.5 py-0.5 rounded">open.spotify.com</code> to the <strong>Approved</strong> list, and block the standalone Spotify app under <em>App limits</em>.</li>
+                            <li>Open your hosted URL on your child's device, enter the startup password once with <strong>Remember this device</strong> checked, and tap <strong>Add to Home screen</strong>.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Backup / Export Configuration Snippet -->
+                    <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-display font-bold text-base text-white">3. Backup / Export Playlist Config</h4>
+                            <button id="copyConfigBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-emerald-400 transition-colors cursor-pointer">
+                                Copy Config Snippet
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400">
+                            Copy this JSON backup of your approved playlists to save or paste into <code class="text-gray-300">DEFAULT_PLAYLISTS</code> inside <code class="text-gray-300">index.html</code> if you want them permanently hardcoded before deploying to GitHub.
+                        </p>
+                        <textarea
+                            id="configExportTextarea"
+                            readonly
+                            rows="5"
+                            class="w-full bg-[#0b0d11] border border-white/10 rounded-xl p-3 text-xs font-mono text-gray-300 outline-none resize-none"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PASSWORDS & STARTUP LOCK SCREEN CONTROLS -->
+                <div id="securityTab" class="parent-tab-panel hidden p-6 space-y-6">
+                    <!-- Change Startup Password -->
+                    <form id="changeStartupPassForm" class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-display font-bold text-base text-white">Startup Lock Screen Password</h4>
+                            <button id="lockAppNowBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition-colors cursor-pointer">
+                                Lock App Now
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400">
+                            Protects the player on first load until unlocked once on a device. Default is <code class="text-gray-300 font-mono">music2026</code>.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input
+                                id="newStartupPassInput"
+                                type="text"
+                                minlength="4"
+                                maxlength="32"
+                                placeholder="New startup password (min 4 chars)"
+                                class="flex-1 bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
+                                required
+                            />
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition-all cursor-pointer shrink-0">
+                                Update Password
+                            </button>
+                        </div>
+                        <p id="startupPassFeedback" class="hidden text-xs font-medium text-emerald-400"></p>
+                    </form>
+
+                    <!-- Change Parent Settings PIN -->
+                    <form id="changePinForm" class="bg-[#111318] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                        <h4 class="font-display font-bold text-base text-white">Parent Settings PIN</h4>
+                        <p class="text-xs text-gray-400">Protects adding, deleting, or reordering playlists inside Parent Settings. Default is <code class="text-gray-300 font-mono">1234</code>.</p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input
+                                id="newPinInput"
+                                type="password"
+                                inputmode="numeric"
+                                pattern="[0-9]{4,8}"
+                                maxlength="8"
+                                placeholder="New 4–8 digit PIN"
+                                class="flex-1 bg-[#181b23] border border-white/15 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-base font-mono text-white outline-none"
+                                required
+                            />
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition-all cursor-pointer shrink-0">
+                                Save New PIN
+                            </button>
+                        </div>
+                        <p id="pinChangeFeedback" class="hidden text-xs font-medium text-emerald-400"></p>
+                    </form>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="px-6 py-4 bg-[#13161c] border-t border-white/10 flex items-center justify-between">
+                    <span class="text-xs text-gray-500">Changes save automatically</span>
+                    <button id="lockAndCloseBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition-colors cursor-pointer">
+                        Lock & Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div> <!-- End #mainAppContainer -->
+
+    <script>
+        /**
+         * KidSafe Tunes — Whitelisted Spotify Playlist Player with Startup Password Gate
+         * Uses localStorage to persist startup unlock state, startup password, approved playlists, and Parent PIN.
+         * Embeds playlists cleanly via https://open.spotify.com/embed/playlist/{playlistId}
+         */
+
+        const STORAGE_KEYS = {
+            UNLOCKED: 'kidsafe_tunes_unlocked',
+            STARTUP_PASSWORD: 'kidsafe_tunes_startup_password_v1',
+            PLAYLISTS: 'kidsafe_spotify_playlists_v1',
+            PIN: 'kidsafe_spotify_parent_pin_v1',
+            ACTIVE_ID: 'kidsafe_spotify_active_id_v1'
+        };
+
+        // Pre-loaded kid-friendly / family playlists so the app works immediately out of the box
+        const DEFAULT_PLAYLISTS = [
+            {
+                id: '37i9dQZF1DX8C9xQcOrE6T',
+                name: 'Disney Hits',
+                emoji: '🏰',
+                description: 'Classic & modern Disney sing-alongs'
+            },
+            {
+                id: '37i9dQZF1DWYDQ8wBxd7xt',
+                name: 'Kids Pop',
+                emoji: '🎉',
+                description: 'Upbeat family-friendly pop favorites'
+            },
+            {
+                id: '37i9dQZF1DX4sWSpwq3LiO',
+                name: 'Calm Bedtime Piano',
+                emoji: '🌙',
+                description: 'Peaceful instrumental music for rest time'
+            }
+        ];
+
+        // Application State
+        let state = {
+            playlists: [],
+            activePlaylistId: null,
+            parentPin: '1234',
+            startupPassword: 'music2026',
+            isStartupUnlocked: false,
+            isParentUnlocked: false
+        };
+
+        // DOM References
+        const els = {
+            // Startup Gate
+            startupLockScreen: document.getElementById('startupLockScreen'),
+            mainAppContainer: document.getElementById('mainAppContainer'),
+            startupUnlockForm: document.getElementById('startupUnlockForm'),
+            startupPasswordInput: document.getElementById('startupPasswordInput'),
+            rememberDeviceCheckbox: document.getElementById('rememberDeviceCheckbox'),
+            startupErrorMsg: document.getElementById('startupErrorMsg'),
+            // Main Player
+            playlistGrid: document.getElementById('playlistGrid'),
+            emptyPlaylistsState: document.getElementById('emptyPlaylistsState'),
+            playlistCountBadge: document.getElementById('playlistCountBadge'),
+            activeEmojiBadge: document.getElementById('activeEmojiBadge'),
+            activePlaylistTitle: document.getElementById('activePlaylistTitle'),
+            activePlaylistIdDisplay: document.getElementById('activePlaylistIdDisplay'),
+            spotifyEmbedFrame: document.getElementById('spotifyEmbedFrame'),
+            // Modal & PIN
+            parentModalBackdrop: document.getElementById('parentModalBackdrop'),
+            openParentModalBtn: document.getElementById('openParentModalBtn'),
+            inlineOpenSettingsLink: document.getElementById('inlineOpenSettingsLink'),
+            closeParentModalBtn: document.getElementById('closeParentModalBtn'),
+            lockAndCloseBtn: document.getElementById('lockAndCloseBtn'),
+            pinGateView: document.getElementById('pinGateView'),
+            parentDashboardView: document.getElementById('parentDashboardView'),
+            pinUnlockForm: document.getElementById('pinUnlockForm'),
+            pinInput: document.getElementById('pinInput'),
+            pinErrorMsg: document.getElementById('pinErrorMsg'),
+            // Add / Manage Playlists
+            addPlaylistForm: document.getElementById('addPlaylistForm'),
+            playlistNameInput: document.getElementById('playlistNameInput'),
+            playlistEmojiInput: document.getElementById('playlistEmojiInput'),
+            playlistDescriptionInput: document.getElementById('playlistDescriptionInput'),
+            playlistUrlInput: document.getElementById('playlistUrlInput'),
+            addPlaylistError: document.getElementById('addPlaylistError'),
+            addPlaylistErrorText: document.getElementById('addPlaylistErrorText'),
+            parentPlaylistList: document.getElementById('parentPlaylistList'),
+            resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+            // Security & Startup Lock Controls
+            changeStartupPassForm: document.getElementById('changeStartupPassForm'),
+            newStartupPassInput: document.getElementById('newStartupPassInput'),
+            startupPassFeedback: document.getElementById('startupPassFeedback'),
+            lockAppNowBtn: document.getElementById('lockAppNowBtn'),
+            changePinForm: document.getElementById('changePinForm'),
+            newPinInput: document.getElementById('newPinInput'),
+            pinChangeFeedback: document.getElementById('pinChangeFeedback'),
+            // Backup Export
+            configExportTextarea: document.getElementById('configExportTextarea'),
+            copyConfigBtn: document.getElementById('copyConfigBtn'),
+            // Toast
+            toastBanner: document.getElementById('toastBanner'),
+            toastMessage: document.getElementById('toastMessage')
+        };
+
+        /**
+         * Initialize application state from localStorage with safe fallbacks
+         */
+        function loadState() {
+            try {
+                const savedStartupPass = localStorage.getItem(STORAGE_KEYS.STARTUP_PASSWORD);
+                if (savedStartupPass && savedStartupPass.length >= 4) {
+                    state.startupPassword = savedStartupPass;
+                }
+
+                const unlockedFlag = localStorage.getItem(STORAGE_KEYS.UNLOCKED);
+                state.isStartupUnlocked = unlockedFlag === 'true';
+
+                const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
+                if (savedPin && /^\d{4,8}$/.test(savedPin)) {
+                    state.parentPin = savedPin;
+                }
+
+                const savedPlaylists = localStorage.getItem(STORAGE_KEYS.PLAYLISTS);
+                if (savedPlaylists) {
+                    const parsed = JSON.parse(savedPlaylists);
+                    if (Array.isArray(parsed)) {
+                        state.playlists = parsed;
+                    } else {
+                        state.playlists = [...DEFAULT_PLAYLISTS];
+                    }
+                } else {
+                    state.playlists = [...DEFAULT_PLAYLISTS];
+                    savePlaylists();
+                }
+
+                const savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+                if (savedActiveId && state.playlists.some(p => p.id === savedActiveId)) {
+                    state.activePlaylistId = savedActiveId;
+                } else if (state.playlists.length > 0) {
+                    state.activePlaylistId = state.playlists[0].id;
+                }
+            } catch (err) {
+                console.error('Error loading localStorage state:', err);
+                state.playlists = [...DEFAULT_PLAYLISTS];
+                state.activePlaylistId = state.playlists[0].id;
+            }
+        }
+
+        /**
+         * Shows either the Startup Lock Screen or the Main KidSafe Tunes Player
+         */
+        function applyStartupGateVisibility() {
+            if (state.isStartupUnlocked) {
+                els.startupLockScreen.style.display = 'none';
+                els.mainAppContainer.style.display = 'flex';
+                if (state.activePlaylistId) {
+                    selectPlaylist(state.activePlaylistId);
+                } else {
+                    renderKidPlaylists();
+                }
+            } else {
+                // Pause/clear iframe when locked so audio cannot play in background
+                els.spotifyEmbedFrame.src = 'about:blank';
+                els.mainAppContainer.style.display = 'none';
+                els.startupLockScreen.style.display = 'flex';
+                els.startupPasswordInput.value = '';
+                els.startupErrorMsg.classList.add('hidden');
+            }
+        }
+
+        function savePlaylists() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(state.playlists));
+            } catch (err) {
+                console.error('Failed to save playlists:', err);
+            }
+            updateConfigExportPreview();
+        }
+
+        function saveActiveId(id) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, id);
+            } catch (err) {
+                console.error('Failed to save active playlist ID:', err);
+            }
+        }
+
+        /**
+         * Extracts and validates a 22-character Spotify Playlist ID from:
+         * - Full URLs: https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=12345
+         * - Embed URLs: https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M
+         * - Spotify URIs: spotify:playlist:37i9dQZF1DXcBWIGoYBM5M
+         * - Raw 22-char Base62 IDs: 37i9dQZF1DXcBWIGoYBM5M
+         * Returns { valid: boolean, id?: string, error?: string }
+         */
+        function parseSpotifyPlaylistInput(rawInput) {
+            const trimmed = (rawInput || '').trim();
+            if (!trimmed) {
+                return { valid: false, error: 'Please paste a Spotify playlist link or ID.' };
+            }
+
+            // Reject non-playlist Spotify links (tracks, albums, artists, search) clearly
+            if (/open\.spotify\.com\/(track|album|artist|search|episode|show)\//i.test(trimmed)) {
+                return {
+                    valid: false,
+                    error: 'That looks like a single song, album, or artist link. Please paste a Spotify Playlist link (containing /playlist/).'
+                };
+            }
+
+            // 1. Check raw 22-character alphanumeric ID
+            if (/^[a-zA-Z0-9]{22}$/.test(trimmed)) {
+                return { valid: true, id: trimmed };
+            }
+
+            // 2. Check spotify:playlist:ID URI format
+            const uriMatch = trimmed.match(/^spotify:playlist:([a-zA-Z0-9]{22})$/i);
+            if (uriMatch) {
+                return { valid: true, id: uriMatch[1] };
+            }
+
+            // 3. Check standard or embed URL with optional locale segment (e.g., /intl-es/playlist/ID) and query string (?si=...)
+            try {
+                const urlWithProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+                const parsedUrl = new URL(urlWithProtocol);
+
+                if (!parsedUrl.hostname.endsWith('spotify.com')) {
+                    return {
+                        valid: false,
+                        error: 'Link must be from open.spotify.com or a 22-character Spotify Playlist ID.'
+                    };
+                }
+
+                // Match /playlist/{22-char-id} anywhere in pathname (handles /embed/playlist/ and /intl-xx/playlist/)
+                const pathMatch = parsedUrl.pathname.match(/\/playlist\/([a-zA-Z0-9]{22})(?:\/|$)/);
+                if (pathMatch && pathMatch[1]) {
+                    return { valid: true, id: pathMatch[1] };
+                }
+
+                return {
+                    valid: false,
+                    error: 'Could not find a valid 22-character Playlist ID in that Spotify URL. Make sure you copied a Playlist link.'
+                };
+            } catch (e) {
+                return {
+                    valid: false,
+                    error: 'Invalid link format. Paste a full Spotify playlist URL (e.g., https://open.spotify.com/playlist/...).'
+                };
+            }
+        }
+
+        /**
+         * Renders the kid-facing Approved Playlists selector cards
+         */
+        function renderKidPlaylists() {
+            els.playlistCountBadge.textContent = state.playlists.length;
+            els.playlistGrid.innerHTML = '';
+
+            if (state.playlists.length === 0) {
+                els.emptyPlaylistsState.classList.remove('hidden');
+                els.activePlaylistTitle.textContent = 'No Playlist Selected';
+                els.activeEmojiBadge.textContent = '🔇';
+                els.activePlaylistIdDisplay.textContent = 'ID: None';
+                els.spotifyEmbedFrame.src = 'about:blank';
+                return;
+            }
+
+            els.emptyPlaylistsState.classList.add('hidden');
+
+            state.playlists.forEach((playlist) => {
+                const isActive = playlist.id === state.activePlaylistId;
+
+                const cardBtn = document.createElement('button');
+                cardBtn.type = 'button';
+                cardBtn.className = [
+                    'w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3.5 cursor-pointer group',
+                    isActive
+                        ? 'bg-gradient-to-r from-emerald-500/20 to-emerald-500/5 border-emerald-400/60 shadow-lg shadow-emerald-950/30'
+                        : 'bg-[#161920] hover:bg-[#1d212b] border-white/10 hover:border-white/20'
+                ].join(' ');
+
+                const subtitleText = isActive
+                    ? 'Now playing in player'
+                    : (playlist.description ? playlist.description : 'Tap to load playlist');
+
+                cardBtn.innerHTML = `
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 transition-transform group-hover:scale-105 ${
+                            isActive ? 'bg-emerald-500/25 shadow-inner' : 'bg-white/5'
+                        }">
+                            ${escapeHtml(playlist.emoji || '🎵')}
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-display font-bold text-base truncate ${
+                                isActive ? 'text-white' : 'text-gray-200 group-hover:text-white'
+                            }">
+                                ${escapeHtml(playlist.name)}
+                            </h3>
+                            <p class="text-xs truncate ${isActive ? 'text-emerald-400 font-medium' : 'text-gray-400'}">
+                                ${escapeHtml(subtitleText)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                        isActive
+                            ? 'bg-spotify-green text-gray-950 shadow-md'
+                            : 'bg-white/5 text-gray-400 group-hover:bg-white/10 group-hover:text-white'
+                    }">
+                        ${
+                            isActive
+                                ? `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                                : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`
+                        }
+                    </div>
+                `;
+
+                cardBtn.addEventListener('click', () => selectPlaylist(playlist.id));
+                els.playlistGrid.appendChild(cardBtn);
+            });
+        }
+
+        /**
+         * Updates the embedded Spotify iframe to load ONLY the chosen whitelisted playlist
+         */
+        function selectPlaylist(playlistId) {
+            const target = state.playlists.find(p => p.id === playlistId);
+            if (!target) return;
+
+            state.activePlaylistId = target.id;
+            saveActiveId(target.id);
+
+            els.activeEmojiBadge.textContent = target.emoji || '🎵';
+            els.activePlaylistTitle.textContent = target.name;
+            els.activePlaylistIdDisplay.textContent = `ID: ${target.id}`;
+
+            // Strict Spotify Embed URL format with dark theme parameter
+            const embedUrl = `https://open.spotify.com/embed/playlist/${encodeURIComponent(target.id)}?utm_source=generator&theme=0`;
+            if (els.spotifyEmbedFrame.src !== embedUrl) {
+                els.spotifyEmbedFrame.src = embedUrl;
+            }
+
+            renderKidPlaylists();
+        }
+
+        /**
+         * Renders the playlist management list inside Parent Settings
+         */
+        function renderParentPlaylistList() {
+            els.parentPlaylistList.innerHTML = '';
+
+            if (state.playlists.length === 0) {
+                els.parentPlaylistList.innerHTML = `
+                    <p class="text-xs text-gray-500 text-center py-4 bg-[#111318] rounded-xl border border-white/5">
+                        No playlists whitelisted. Add one above.
+                    </p>
+                `;
+                return;
+            }
+
+            state.playlists.forEach((playlist, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2.5 bg-[#111318] border border-white/10 rounded-xl px-3.5 py-3';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-xl shrink-0">${escapeHtml(playlist.emoji || '🎵')}</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(playlist.name)}</p>
+                            <p class="text-[11px] font-mono text-gray-400 truncate">open.spotify.com/playlist/${escapeHtml(playlist.id)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-move-up="${index}" ${index === 0 ? 'disabled' : ''} title="Move Up" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 text-gray-300 transition-colors cursor-pointer disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                        </button>
+                        <button type="button" data-move-down="${index}" ${index === state.playlists.length - 1 ? 'disabled' : ''} title="Move Down" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 text-gray-300 transition-colors cursor-pointer disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <button type="button" data-remove-id="${escapeHtml(playlist.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors cursor-pointer ml-1">
+                            Remove
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('button[data-move-up]').addEventListener('click', () => movePlaylist(index, -1));
+                row.querySelector('button[data-move-down]').addEventListener('click', () => movePlaylist(index, 1));
+                row.querySelector('button[data-remove-id]').addEventListener('click', () => removePlaylist(playlist.id));
+                els.parentPlaylistList.appendChild(row);
+            });
+        }
+
+        /**
+         * Reorders playlists up (-1) or down (+1)
+         */
+        function movePlaylist(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= state.playlists.length) return;
+
+            const updated = [...state.playlists];
+            const [movedItem] = updated.splice(index, 1);
+            updated.splice(targetIndex, 0, movedItem);
+
+            state.playlists = updated;
+            savePlaylists();
+            renderKidPlaylists();
+            renderParentPlaylistList();
+        }
+
+        /**
+         * Updates the JSON backup textarea in the Setup & Backup tab
+         */
+        function updateConfigExportPreview() {
+            if (els.configExportTextarea) {
+                els.configExportTextarea.value = JSON.stringify(state.playlists, null, 2);
+            }
+        }
+
+        /**
+         * Removes a playlist from the whitelist
+         */
+        function removePlaylist(idToRemove) {
+            state.playlists = state.playlists.filter(p => p.id !== idToRemove);
+            savePlaylists();
+
+            if (state.activePlaylistId === idToRemove) {
+                state.activePlaylistId = state.playlists.length > 0 ? state.playlists[0].id : null;
+                if (state.activePlaylistId) {
+                    selectPlaylist(state.activePlaylistId);
+                } else {
+                    renderKidPlaylists();
+                }
+            } else {
+                renderKidPlaylists();
+            }
+
+            renderParentPlaylistList();
+            showToast('Playlist removed from whitelist.');
+        }
+
+        /**
+         * Modal Open / Close / Lock Helpers
+         */
+        function openParentModal() {
+            state.isParentUnlocked = false;
+            els.pinInput.value = '';
+            els.pinErrorMsg.classList.add('hidden');
+            els.pinGateView.classList.remove('hidden');
+            els.parentDashboardView.classList.add('hidden');
+            els.parentModalBackdrop.classList.remove('hidden');
+            setTimeout(() => els.pinInput.focus(), 60);
+        }
+
+        function closeParentModal() {
+            state.isParentUnlocked = false;
+            els.parentModalBackdrop.classList.add('hidden');
+        }
+
+        function unlockParentDashboard() {
+            state.isParentUnlocked = true;
+            els.pinGateView.classList.add('hidden');
+            els.parentDashboardView.classList.remove('hidden');
+            els.addPlaylistError.classList.add('hidden');
+            renderParentPlaylistList();
+            updateConfigExportPreview();
+        }
+
+        /**
+         * Toast notification helper
+         */
+        let toastTimeout = null;
+        function showToast(message) {
+            els.toastMessage.textContent = message;
+            els.toastBanner.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                els.toastBanner.classList.add('hidden');
+            }, 3200);
+        }
+
+        /**
+         * Escape HTML to prevent XSS when rendering user-entered playlist labels
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =====================================================================
+        // EVENT LISTENERS
+        // =====================================================================
+
+        // Startup Password Lock Screen Submission
+        els.startupUnlockForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = els.startupPasswordInput.value;
+            if (entered === state.startupPassword) {
+                state.isStartupUnlocked = true;
+                els.startupErrorMsg.classList.add('hidden');
+                if (els.rememberDeviceCheckbox.checked) {
+                    try {
+                        localStorage.setItem(STORAGE_KEYS.UNLOCKED, 'true');
+                    } catch (err) {
+                        console.error('Failed to persist unlock flag:', err);
+                    }
+                }
+                applyStartupGateVisibility();
+            } else {
+                els.startupErrorMsg.classList.remove('hidden');
+                els.startupPasswordInput.value = '';
+                els.startupPasswordInput.focus();
+            }
+        });
+
+        els.openParentModalBtn.addEventListener('click', openParentModal);
+        els.inlineOpenSettingsLink.addEventListener('click', openParentModal);
+        els.closeParentModalBtn.addEventListener('click', closeParentModal);
+        els.lockAndCloseBtn.addEventListener('click', closeParentModal);
+
+        // Close modal when clicking backdrop outside card
+        els.parentModalBackdrop.addEventListener('click', (e) => {
+            if (e.target === els.parentModalBackdrop) {
+                closeParentModal();
+            }
+        });
+
+        // PIN Unlock Submission
+        els.pinUnlockForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const enteredPin = els.pinInput.value.trim();
+            if (enteredPin === state.parentPin) {
+                els.pinErrorMsg.classList.add('hidden');
+                unlockParentDashboard();
+            } else {
+                els.pinErrorMsg.classList.remove('hidden');
+                els.pinInput.value = '';
+                els.pinInput.focus();
+            }
+        });
+
+        // Parent Modal Tab Switching
+        document.querySelectorAll('.parent-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetTabId = btn.getAttribute('data-tab');
+
+                document.querySelectorAll('.parent-tab-btn').forEach((b) => {
+                    b.classList.remove('border-emerald-400', 'text-emerald-400');
+                    b.classList.add('border-transparent', 'text-gray-400');
+                });
+                btn.classList.remove('border-transparent', 'text-gray-400');
+                btn.classList.add('border-emerald-400', 'text-emerald-400');
+
+                document.querySelectorAll('.parent-tab-panel').forEach((panel) => {
+                    panel.classList.add('hidden');
+                });
+                document.getElementById(targetTabId).classList.remove('hidden');
+            });
+        });
+
+        // Add Playlist Form Submission
+        els.addPlaylistForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            els.addPlaylistError.classList.add('hidden');
+
+            const customName = els.playlistNameInput.value.trim();
+            const emoji = els.playlistEmojiInput.value;
+            const customDesc = els.playlistDescriptionInput.value.trim();
+            const rawUrl = els.playlistUrlInput.value;
+
+            if (!customName) {
+                els.addPlaylistErrorText.textContent = 'Please enter a display name for the playlist.';
+                els.addPlaylistError.classList.remove('hidden');
+                return;
+            }
+
+            const parsed = parseSpotifyPlaylistInput(rawUrl);
+            if (!parsed.valid) {
+                els.addPlaylistErrorText.textContent = parsed.error;
+                els.addPlaylistError.classList.remove('hidden');
+                return;
+            }
+
+            // Check for duplicate playlist ID
+            if (state.playlists.some(p => p.id === parsed.id)) {
+                els.addPlaylistErrorText.textContent = 'This Spotify playlist is already in your approved whitelist.';
+                els.addPlaylistError.classList.remove('hidden');
+                return;
+            }
+
+            const newPlaylist = {
+                id: parsed.id,
+                name: customName,
+                emoji: emoji,
+                description: customDesc
+            };
+
+            state.playlists.push(newPlaylist);
+            savePlaylists();
+
+            // Clear inputs
+            els.playlistNameInput.value = '';
+            els.playlistDescriptionInput.value = '';
+            els.playlistUrlInput.value = '';
+
+            // Select the newly added playlist immediately
+            selectPlaylist(newPlaylist.id);
+            renderParentPlaylistList();
+            showToast(`Added "${newPlaylist.name}" to approved playlists!`);
+        });
+
+        // Restore Sample Playlists
+        els.resetDefaultsBtn.addEventListener('click', () => {
+            state.playlists = [...DEFAULT_PLAYLISTS];
+            savePlaylists();
+            selectPlaylist(state.playlists[0].id);
+            renderParentPlaylistList();
+            showToast('Restored sample playlists.');
+        });
+
+        // Update Startup Password
+        els.changeStartupPassForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nextPass = els.newStartupPassInput.value.trim();
+            if (nextPass.length < 4) {
+                els.startupPassFeedback.textContent = 'Startup password must be at least 4 characters.';
+                els.startupPassFeedback.className = 'text-xs font-medium text-rose-400';
+                els.startupPassFeedback.classList.remove('hidden');
+                return;
+            }
+
+            state.startupPassword = nextPass;
+            try {
+                localStorage.setItem(STORAGE_KEYS.STARTUP_PASSWORD, nextPass);
+            } catch (err) {
+                console.error('Failed to save startup password:', err);
+            }
+
+            els.newStartupPassInput.value = '';
+            els.startupPassFeedback.textContent = 'Startup password updated!';
+            els.startupPassFeedback.className = 'text-xs font-medium text-emerald-400';
+            els.startupPassFeedback.classList.remove('hidden');
+            showToast('Startup password updated.');
+        });
+
+        // Lock App Immediately (Clears kidsafe_tunes_unlocked flag)
+        els.lockAppNowBtn.addEventListener('click', () => {
+            state.isStartupUnlocked = false;
+            try {
+                localStorage.removeItem(STORAGE_KEYS.UNLOCKED);
+            } catch (err) {
+                console.error('Failed to clear unlock flag:', err);
+            }
+            closeParentModal();
+            applyStartupGateVisibility();
+        });
+
+        // Copy Config Backup Snippet to Clipboard
+        els.copyConfigBtn.addEventListener('click', () => {
+            els.configExportTextarea.select();
+            els.configExportTextarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Playlist configuration copied to clipboard!');
+            } catch (err) {
+                showToast('Select and copy the text box manually.');
+            }
+        });
+
+        // Change PIN Form Submission
+        els.changePinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nextPin = els.newPinInput.value.trim();
+            if (!/^\d{4,8}$/.test(nextPin)) {
+                els.pinChangeFeedback.textContent = 'PIN must be 4 to 8 numbers.';
+                els.pinChangeFeedback.className = 'text-xs font-medium text-rose-400';
+                els.pinChangeFeedback.classList.remove('hidden');
+                return;
+            }
+
+            state.parentPin = nextPin;
+            try {
+                localStorage.setItem(STORAGE_KEYS.PIN, nextPin);
+            } catch (err) {
+                console.error('Failed to save PIN:', err);
+            }
+
+            els.newPinInput.value = '';
+            els.pinChangeFeedback.textContent = 'Parent PIN updated successfully!';
+            els.pinChangeFeedback.className = 'text-xs font-medium text-emerald-400';
+            els.pinChangeFeedback.classList.remove('hidden');
+            showToast('Parent PIN updated.');
+        });
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyStartupGateVisibility();
+        });
+    </script>
+</body>
+</html>
